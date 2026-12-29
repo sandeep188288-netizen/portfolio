@@ -326,7 +326,7 @@ function NeuralCore() {
   );
 }
 
-function OrbitingTechNode({ tech, index, ringIndex, ringCount }) {
+function OrbitingTechNode({ tech, index, ringIndex, ringCount, isMobile }) {
   const ref = useRef();
   const baseAngle = useMemo(
     () => (ringIndex / Math.max(1, ringCount)) * Math.PI * 2,
@@ -347,17 +347,11 @@ function OrbitingTechNode({ tech, index, ringIndex, ringCount }) {
         <sphereGeometry args={[0.06, 16, 16]} />
         <meshBasicMaterial color={tech.color} />
       </mesh>
-      <Html center distanceFactor={10.5} style={{ pointerEvents: 'none' }}>
+      <Html center distanceFactor={isMobile ? 14 : 10.5} style={{ pointerEvents: 'none' }}>
         <div
+          className="orbit-3d-pill"
           style={{
-            padding: '3px 9px',
-            borderRadius: '999px',
-            background: 'rgba(6, 8, 18, 0.88)',
-            border: `1px solid ${tech.color}`,
-            color: '#f8fafc',
-            fontFamily: "'DM Mono', monospace",
-            fontSize: '9.5px',
-            whiteSpace: 'nowrap',
+            borderColor: tech.color,
             boxShadow: `0 0 12px ${tech.color}55`,
           }}
         >
@@ -368,7 +362,7 @@ function OrbitingTechNode({ tech, index, ringIndex, ringCount }) {
   );
 }
 
-function TechOrbitScene() {
+function TechOrbitScene({ isMobile }) {
   const positioned = useMemo(() => {
     const groups = new Map();
     ORBIT_TECHS.forEach((tech) => {
@@ -385,13 +379,21 @@ function TechOrbitScene() {
     return out;
   }, []);
 
+  const cameraPos = isMobile ? [0, 2.4, 14.2] : [0, 1.8, 9.2];
+  const fov = isMobile ? 48 : 44;
+
   return (
-    <Canvas camera={{ position: [0, 1.8, 9.2], fov: 44 }} dpr={[1, 1.5]}>
+    <Canvas
+      key={isMobile ? 'mobile-orbit' : 'desktop-orbit'}
+      camera={{ position: cameraPos, fov }}
+      dpr={[1, 1.5]}
+      style={{ touchAction: 'pan-y' }}
+    >
       <ambientLight intensity={1.1} />
       <pointLight position={[5, 5, 5]} intensity={35} color="#a78bfa" />
       <pointLight position={[-5, -3, 3]} intensity={25} color="#22d3ee" />
       <Suspense fallback={null}>
-        <Stars radius={70} depth={35} count={900} factor={2.8} saturation={0} fade />
+        <Stars radius={70} depth={35} count={isMobile ? 450 : 900} factor={2.8} saturation={0} fade />
         <NeuralCore />
         {positioned.map(({ tech, ringIndex, ringCount }, i) => (
           <OrbitingTechNode
@@ -400,10 +402,16 @@ function TechOrbitScene() {
             index={i}
             ringIndex={ringIndex}
             ringCount={ringCount}
+            isMobile={isMobile}
           />
         ))}
       </Suspense>
-      <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={0.32} />
+      <OrbitControls
+        enableZoom={false}
+        enablePan={false}
+        autoRotate
+        autoRotateSpeed={isMobile ? 0.45 : 0.32}
+      />
     </Canvas>
   );
 }
@@ -707,7 +715,7 @@ function AnimatedName({ ready, cycleKey = 0 }) {
     <div className="name-write-wrap">
       <h1 className="animated-name" aria-label={fullText}>
         <span className="name-written">{visibleText}</span>
-        <span className={`name-cursor ${doneWriting ? 'name-cursor-blink' : ''}`} aria-hidden="true" />
+        {!doneWriting && <span className="name-cursor" aria-hidden="true" />}
       </h1>
       <motion.div
         key={cycleKey}
@@ -727,7 +735,16 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [cursor, setCursor] = useState({ x: -500, y: -500 });
   const [showNav, setShowNav] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 720 : false,
+  );
   const ready = !loading;
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 720);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     const onMove = (e) => setCursor({ x: e.clientX, y: e.clientY });
@@ -961,15 +978,15 @@ function App() {
                 <p>Drag to rotate the 3D neural core and orbiting technology rings.</p>
               </div>
               <div className="orbit-canvas-shell">
-                <TechOrbitScene />
-                <div className="orbit-canvas-overlay">
-                  <span>DRAG TO INTERACT · REAL-TIME THREE.JS</span>
-                  <div className="orbit-canvas-legend">
-                    {HERO_ORBIT_LABELS.map((label) => (
-                      <span key={label}>{label}</span>
-                    ))}
-                  </div>
+                <TechOrbitScene isMobile={isMobile} />
+                <div className="orbit-hint-badge">
+                  {isMobile ? 'SWIPE TO ROTATE · 3D ORBIT' : 'DRAG TO INTERACT · REAL-TIME THREE.JS'}
                 </div>
+              </div>
+              <div className="orbit-legend-bar">
+                {HERO_ORBIT_LABELS.map((label) => (
+                  <span key={label}>{label}</span>
+                ))}
               </div>
             </div>
           </section>
