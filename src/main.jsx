@@ -145,10 +145,10 @@ const PROJECTS = [
 const PROFILES = [
   { name: 'GitHub', handle: 'sandeep188288-netizen', url: GITHUB, icon: Github },
   { name: 'LinkedIn', handle: 'Sandeep Kushwaha', url: LINKEDIN, icon: Linkedin },
-  { name: 'LeetCode', handle: 'Problem Solving · DSA', url: 'https://leetcode.com/', icon: Code2 },
-  { name: 'GeeksforGeeks', handle: 'CS & Algorithms', url: 'https://www.geeksforgeeks.org/', icon: Globe },
-  { name: 'Kaggle', handle: 'Data Science & ML', url: 'https://www.kaggle.com/', icon: Sparkles },
-  { name: 'HackerRank', handle: 'Java · Python · SQL', url: 'https://www.hackerrank.com/', icon: Terminal },
+  { name: 'LeetCode', handle: 'Sandeep_kushwaha1107', url: 'https://leetcode.com/u/Sandeep_kushwaha1107/', icon: Code2 },
+  { name: 'GeeksforGeeks', handle: 'sandeep1107', url: 'https://www.geeksforgeeks.org/profile/sandeep1107', icon: Globe },
+  { name: 'Kaggle', handle: 'sandeepkushwaha11', url: 'https://www.kaggle.com/sandeepkushwaha11', icon: Sparkles },
+  { name: 'HackerRank', handle: 'sandeep188288', url: 'https://www.hackerrank.com/profile/sandeep188288', icon: Terminal },
 ];
 
 const TICKER_ITEMS = [
